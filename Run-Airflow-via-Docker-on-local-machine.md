@@ -1,4 +1,3 @@
-# Run Airflow via Docker on local machine
 
 Welcome to the Airflow-LocalExecutor-In-Docker wiki!
 This project shows how to run Airflow using LocalExecutor to download data from a website and upload it to a postgres database running in a Docker container. The tools/components used include:
