@@ -55,26 +55,21 @@ Check the containers running using docker ps command:
 docker ps
 ```
 
-[Output of docker ps command](images/docker_ps.png)
-
+![Output of docker ps command](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/docker_ps.png)
 Output of docker ps command
 
 3. Open the airflow web UI by typing the port address in a web browser (it might take a few minutes before this port works, keep refreshing the page.) Log in with the credentials specified during the docker/airflow set up process in the [entrypoint.sh](http://entrypoint.sh) file. For us, the web address is localhost:8080 and the credentials are user=admin, password=admin. When you log in, your dag should show up on the home page. Click on the dag name and hit the little right-arrow icon on the right side to trigger dag. Your dag is now running.
 
-[Airflow login ](images/airflow_login.png)
-
+![Airflow login](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/airflow_login.png)
 Airflow login 
 
-[Airflow home page after login](images/airflow_home.png)
-
+![Airflow home page after login](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/airflow_home.png)
 Airflow home page after login
 
-[Trigger the dag by clicking the right-arrow button on the right side of the page](images/airflow_dag_trigger.png)
-
+![Trigger the dag by clicking the right-arrow button on the right side of the page](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/airflow_dag_trigger.png)
 Trigger the dag by clicking the right-arrow button on the right side of the page
 
-[Two green squares indicates a successful run. This will take a few minutes to complete, until then you will see the squares in the “running” state (fluorescent green color).](images/airflow_dag_run.png)
-
+![Two green squares indicates a successful run. This will take a few minutes to complete, until then you will see the squares in the “running” state (fluorescent green color).](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/airflow_dag_run.png)
 Two green squares indicates a successful run. This will take a few minutes to complete, until then you will see the squares in the “running” state (fluorescent green color).
 
 4. If the dag fails and you want to debug, you can inspect the logs of the individual tasks of your workflow. To do this, in the terminal, use the docker ps command to get container ID for the scheduler and open it using the docker exec command:
@@ -85,32 +80,26 @@ docker ps
 docker exec -it <container ID number> bash
 ```
 
-[Output of docker exec](images/docker_exec.png)
-
+![Output of docker exec](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/docker_exec.png)
 Output of docker exec
 
 Once inside, you can inspect the logs of that container for details on the run.
 
-[Inspection of logs while dag is running](images/scheduler_logs.png)
-
+![Inspection of logs while dag is running](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/scheduler_logs.png)
 Inspection of logs while dag is running
 
 5. While the dag is running (it takes a few mins to complete), you can inspect the postgres database in pgAdmin. Log into pgAdmin in a browser using the port number and credentials you specified during docker/pgAdmin (for us, this is localhost:5050, user=admin@admin.com, password=root). You will need to register a new server, login creds are those of the postgres db we specified in the docker-compose yaml (user: postgres, password postgres)
 
-[pgAdmin login page](images/pgAdmin_login.png)
-
+![pgAdmin login page](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/pgAdmin_login.png)
 pgAdmin login page
 
-[Register a new server](images/pgAdmin_server_register.png)
-
+![Register a new server](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/pgAdmin_server_register.png)
 Register a new server
 
-[Landing page after connecting with the postgres db](images/pgAdmin_landing.png)
-
+![Landing page after connecting with the postgres db](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/pgAdmin_landing.png)
 Landing page after connecting with the postgres db
 
-[The yellow_taxi table should be created and accessible even if the dag is still running](images/postgresdb_access.png)
-
+![The yellow_taxi table should be created and accessible even if the dag is still running](https://github.com/apuhegde/Airflow-LocalExecutor-In-Docker/blob/main/images/postgresdb_access.png)
 The yellow_taxi table should be created and accessible even if the dag is still running
 
 ## Files required to run Airflow with LocalExecutor via Docker:
@@ -126,7 +115,7 @@ This script imports the dataset as an iterator. It establishes a connection to t
 ### data_ingestion_local.py
 This is the dag file used by Airflow for workflow orchestration. There are two tasks specified in the script - wget_task and ingest_task. The wget_task downloads the csv file into the home directory within the container that is running the scheduler. This downloaded file is then passed as an input into the ingest_task. The above ingest_script_local.py script is imported into the data_ingest_local.py dag to be used as a callable python function within the ingest_task. 
 
-Some variables are declared in the beginning of the dag script. These are either environment variables being used within the container and/or environment variables specified in the .env file (explained below). Note: the default value of “PG_HOST” was taken from this address to the postgres database, which is what was used to connect to the postgres db here: (???)
+Some variables are declared in the beginning of the dag script. These are either environment variables being used within the container and/or environment variables specified in the .env file (explained below). Note: I used the default value of "PG_HOST" from this document [https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/4ecddc7ed8264b694136de2a6e84ce6f88401695/cohorts/2022/week_2_data_ingestion/airflow/.env_example#L18](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/4ecddc7ed8264b694136de2a6e84ce6f88401695/cohorts/2022/week_2_data_ingestion/airflow/.env_example#L18) . I'm not entirely sure why this works.
 
 ### requirements.txt
 This file contains the names and versions of all packages used in the above python programs that need to be installed inside the container.
