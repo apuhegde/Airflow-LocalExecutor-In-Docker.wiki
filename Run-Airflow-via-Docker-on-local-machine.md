@@ -104,6 +104,7 @@ The yellow_taxi table should be created and accessible even if the dag is still 
 ## Files required to run Airflow with LocalExecutor via Docker:
 This section provides a brief explanation of the files required to run Airflow using LocalExecutor via Docker.
 
+
 ### ingest_script_local.py
 This original script: [https://rb.gy/bj2c9](https://rb.gy/bj2c9)  was modified to include some additional print statements to help with debugging.
 
@@ -111,13 +112,16 @@ This file is saved in the /scripts folder within the airflow directory. For this
 
 This script imports the dataset as an iterator. It establishes a connection to the postgres database and ingests the csv data into the database in chunks.
 
+
 ### data_ingestion_local.py
 This is the dag file used by Airflow for workflow orchestration. There are two tasks specified in the script - wget_task and ingest_task. The wget_task downloads the csv file into the home directory within the container that is running the scheduler. This downloaded file is then passed as an input into the ingest_task. The above ingest_script_local.py script is imported into the data_ingest_local.py dag to be used as a callable python function within the ingest_task. 
 
 Some variables are declared in the beginning of the dag script. These are either environment variables being used within the container and/or environment variables specified in the .env file (explained below). Note: I used the default value of "PG_HOST" from this document [https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/4ecddc7ed8264b694136de2a6e84ce6f88401695/cohorts/2022/week_2_data_ingestion/airflow/.env_example#L18](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/4ecddc7ed8264b694136de2a6e84ce6f88401695/cohorts/2022/week_2_data_ingestion/airflow/.env_example#L18) . I'm not entirely sure why this works.
 
+
 ### requirements.txt
 This file contains the names and versions of all packages used in the above python programs that need to be installed inside the container.
+
 
 ### .env file
 This file contains the environment variables used by the above python script (data_ingestion_local.py) as well as the variables used by the docker-compose.yaml file when it is run. First export the airflow user ID and group ID variables from inside the airflow directory into an empty .env file:
@@ -128,13 +132,17 @@ echo -e "AIRFLOW_UID=$(id -u)\nAIRFLOW_GID=0" > .env
 
 Next, add the lines after “AIRFLOW_GID=0” into the .env file. This will include all the other variables required by the workflow. Save this .env file in the airflow directory (same location as the docker-compose.yaml file).
 
+
 ### docker-compose.yaml
 I modified the original no-frills version of docker-compose.yaml available here: [https://rb.gy/v9cib](https://rb.gy/v9cib) to include the port for postgres, as well as an additional pgAdmin service block. The .env file is included in services that import environment variables mentioned in the .env file. I chose to assign port 8080 to the airflow webserver, so I used an alternative port for pgAdmin (5050). Postgres is assigned its default port (5432).
+
 
 ### dockerfile
 This is a simplified dockerfile that only includes the components required to run airflow locally. Make sure your airflow version in the dockerfile matches the one listed in requirements.txt. Also make sure you update the path to [entrypoint.sh](http://entrypoint.sh) file (discussed in detail below) to the location you have saved it in, if different from the ./scripts folder.
 
+
 ### entrypoint.sh
 This file contains the list of executables that will always run after the container is initiated. Note: the exec line that executes webserver and scheduler has to be specifically written such that both the exec commands are in one single line. Splitting the two exec commands does not run the scheduler. Also pay close attention to the airflow username and login details. These are the credentials used to log into airflow web UI.
+
 
 Note: Some things that I had to troubleshoot to get the LocalExecutor run working: airflow login IDs, postgres login IDs, volumes, exec airflow webserver & exec airflow scheduler line in [entrypoint.sh](http://entrypoint.sh) — this command can not be on two lines, else it does not trigger the scheduler, update location of entrypoint.sh in dockerfile, add all python packages to be installed in requirements.txt.
